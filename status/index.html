@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RFR — Project Status & Roadmap</title>
+<style>
+  :root {
+    --violet: #6C5CE7; --violet-soft: #A99DFF; --teal: #4ED9C6; --teal-deep: #0FA894;
+    --gold: #FFC24B; --grad: linear-gradient(100deg, #6C5CE7, #4ED9C6);
+    --good: #34C77B; --warn: #FFC24B; --idle: #8B92B0;
+    /* dark default */
+    --bg: #0D0F1A; --bg-2: #12152420; --surface: rgba(255,255,255,.045);
+    --surface-2: rgba(255,255,255,.08); --border: rgba(255,255,255,.09);
+    --border-2: rgba(255,255,255,.16); --text: #E8EAF6; --muted: #8B92B0;
+    --accent-text: #4ED9C6; --shadow: 0 8px 40px rgba(0,0,0,.45);
+    --grid: rgba(255,255,255,.05);
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+      --bg: #F5F6FB; --bg-2: #ffffff; --surface: #ffffff; --surface-2: #EEF0F8;
+      --border: #E4E7F2; --border-2: #CFD4E6; --text: #171A2B; --muted: #5C6280;
+      --accent-text: #0FA894; --shadow: 0 8px 32px rgba(23,26,43,.08);
+      --grid: rgba(23,26,43,.05);
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #F5F6FB; --bg-2: #ffffff; --surface: #ffffff; --surface-2: #EEF0F8;
+    --border: #E4E7F2; --border-2: #CFD4E6; --text: #171A2B; --muted: #5C6280;
+    --accent-text: #0FA894; --shadow: 0 8px 32px rgba(23,26,43,.08);
+    --grid: rgba(23,26,43,.05);
+  }
+  :root[data-theme="dark"] {
+    --bg: #0D0F1A; --bg-2: #12152420; --surface: rgba(255,255,255,.045);
+    --surface-2: rgba(255,255,255,.08); --border: rgba(255,255,255,.09);
+    --border-2: rgba(255,255,255,.16); --text: #E8EAF6; --muted: #8B92B0;
+    --accent-text: #4ED9C6; --shadow: 0 8px 40px rgba(0,0,0,.45);
+    --grid: rgba(255,255,255,.05);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+    transition: background .25s, color .25s;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-text); }
+
+  /* Theme toggle */
+  .toggle { position: fixed; top: 18px; right: 18px; z-index: 50;
+    width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 17px; cursor: pointer;
+    backdrop-filter: blur(8px); }
+
+  /* Hero */
+  header { border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(120% 100% at 85% -10%, rgba(108,92,231,.18), transparent 55%),
+      radial-gradient(90% 80% at 10% -20%, rgba(78,217,198,.12), transparent 50%); }
+  .hero { padding-top: 62px; padding-bottom: 48px; }
+  .brand { display: flex; align-items: center; gap: 11px; margin-bottom: 30px; }
+  .brand svg { width: 32px; height: 32px; }
+  .brand .name { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .hero h1 { font-size: clamp(30px, 5.5vw, 50px); font-weight: 800; letter-spacing: -1.4px;
+    line-height: 1.08; text-wrap: balance; max-width: 16ch; }
+  .hero .lede { margin-top: 16px; font-size: clamp(15px, 2vw, 18px); color: var(--muted); max-width: 60ch; }
+  .status-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 26px;
+    padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border-2);
+    background: var(--surface); font-size: 13.5px; font-weight: 700; }
+  .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--good);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 22%, transparent); }
+
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 40px; }
+  .stat { border: 1px solid var(--border); background: var(--surface); border-radius: 14px; padding: 18px 20px; }
+  .stat b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -1px; }
+  .stat span { font-size: 12.5px; color: var(--muted); }
+
+  section { padding: 52px 0; }
+  .sec-head { margin-bottom: 26px; }
+  .sec-head h2 { font-size: clamp(21px, 3vw, 27px); font-weight: 800; letter-spacing: -0.6px; margin-top: 6px; }
+  .sec-head p { color: var(--muted); font-size: 14.5px; margin-top: 5px; max-width: 62ch; }
+
+  /* Phase pipeline (echoes RFR's referral pipeline) */
+  .pipe { display: flex; flex-direction: column; gap: 10px; }
+  .pipe-track { display: flex; gap: 6px; }
+  .pipe-seg { flex: 1; height: 8px; border-radius: 999px; background: var(--border); position: relative; }
+  .pipe-seg.done { background: var(--grad); }
+  .pipe-seg.active { background: var(--gold); }
+  .phase-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 8px; }
+  .phase { border: 1px solid var(--border); background: var(--surface); border-radius: 14px; padding: 16px 18px; }
+  .phase .ph-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .phase .ph-n { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: 1px; }
+  .badge { font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .badge.done { color: var(--good); background: color-mix(in srgb, var(--good) 15%, transparent); }
+  .badge.now  { color: var(--gold); background: color-mix(in srgb, var(--gold) 16%, transparent); }
+  .badge.next { color: var(--muted); background: var(--surface-2); }
+  .phase h3 { font-size: 15.5px; font-weight: 700; margin-top: 12px; }
+  .phase p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  /* Feature inventory */
+  .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .role { border: 1px solid var(--border); background: var(--surface); border-radius: 16px; padding: 22px; box-shadow: var(--shadow); }
+  .role .r-ico { width: 40px; height: 40px; border-radius: 11px; background: var(--grad);
+    display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .role h3 { font-size: 16.5px; font-weight: 800; margin-top: 14px; }
+  .role ul { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .role li { font-size: 13.5px; color: var(--muted); display: flex; gap: 9px; align-items: flex-start; line-height: 1.45; }
+  .role li::before { content: "✓"; color: var(--accent-text); font-weight: 800; flex-shrink: 0; }
+
+  /* Two-col: stack + costs */
+  .split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: start; }
+  .kv { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .kv-row { display: flex; justify-content: space-between; gap: 16px; padding: 13px 18px;
+    border-bottom: 1px solid var(--border); font-size: 14px; }
+  .kv-row:last-child { border-bottom: none; }
+  .kv-row span:first-child { color: var(--muted); }
+  .kv-row span:last-child { font-weight: 600; text-align: right; }
+  .cost-note { font-size: 13px; color: var(--muted); margin-top: 14px; line-height: 1.55; }
+  .cost-note b { color: var(--text); }
+
+  /* Roadmap timeline */
+  .tl { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: grid; grid-template-columns: 128px 1fr; gap: 22px; padding: 18px 0;
+    border-top: 1px solid var(--border); }
+  .tl-item:first-child { border-top: none; }
+  .tl-when { font-size: 12.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+  .tl-when.done { color: var(--good); }
+  .tl-when.now { color: var(--gold); }
+  .tl-body h3 { font-size: 16px; font-weight: 700; }
+  .tl-body p { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+
+  /* Next actions */
+  .next { border: 1px solid var(--border-2); border-radius: 18px; padding: 30px;
+    background: var(--surface); box-shadow: var(--shadow); }
+  .next ol { margin-top: 16px; padding-left: 0; list-style: none; counter-reset: step;
+    display: flex; flex-direction: column; gap: 14px; }
+  .next li { counter-increment: step; display: flex; gap: 14px; font-size: 14.5px; align-items: flex-start; }
+  .next li::before { content: counter(step); flex-shrink: 0; width: 26px; height: 26px;
+    border-radius: 8px; background: var(--grad); color: #fff; font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; }
+  .next li b { color: var(--text); }
+  .next li span { color: var(--muted); }
+
+  footer { border-top: 1px solid var(--border); padding: 30px 0 50px; color: var(--muted); font-size: 12.5px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  footer a { color: var(--accent-text); text-decoration: none; }
+
+  @media (max-width: 860px) {
+    .stat-row, .phase-grid { grid-template-columns: repeat(2, 1fr); }
+    .roles { grid-template-columns: 1fr; }
+    .split { grid-template-columns: 1fr; gap: 26px; }
+  }
+  @media (max-width: 520px) {
+    .tl-item { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>
+
+<button class="toggle" id="tg" aria-label="Toggle light or dark theme">🌙</button>
+
+<header>
+  <div class="wrap hero">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs><linearGradient id="lm" x1="0" y1="32" x2="64" y2="32" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#6C5CE7"/><stop offset="1" stop-color="#4ED9C6"/></linearGradient></defs>
+        <path d="M12 14 L30 32 L12 50 M34 14 L52 32 L34 50" stroke="url(#lm)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="name grad-text">RFR</span>
+    </div>
+    <p class="eyebrow">Project status &amp; roadmap · 22 Jul 2026</p>
+    <h1>Skip the pile.<br><span class="grad-text">Get referred.</span></h1>
+    <p class="lede">A referral marketplace connecting job seekers with verified employees who refer
+      them for real openings. This is where the build stands today and where it goes next.</p>
+    <span class="status-pill"><span class="dot"></span> Complete clickable prototype — <a href="https://subramaniansivaraj.github.io/rfr-demo/" target="_blank" rel="noopener" style="color:var(--accent-text);text-decoration:none;">live demo →</a></span>
+
+    <div class="stat-row">
+      <div class="stat"><b class="grad-text tnum">4</b><span>of 8 phases complete</span></div>
+      <div class="stat"><b class="tnum">3</b><span>full user roles working</span></div>
+      <div class="stat"><b class="tnum">Live</b><span>demo, shareable now</span></div>
+      <div class="stat"><b class="tnum">$0</b><span>spend so far</span></div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Where we are</p>
+      <h2>Four phases done — the whole prototype works</h2>
+      <p>Brand, foundation, the seeker journey, and the referrer &amp; admin sides are all built and
+        verified. Next is packaging it for users and investors, then the real backend.</p>
+    </div>
+
+    <div class="pipe">
+      <div class="pipe-track">
+        <div class="pipe-seg done"></div><div class="pipe-seg done"></div>
+        <div class="pipe-seg done"></div><div class="pipe-seg done"></div>
+        <div class="pipe-seg active"></div><div class="pipe-seg"></div>
+        <div class="pipe-seg"></div><div class="pipe-seg"></div>
+      </div>
+    </div>
+
+    <div class="phase-grid" style="margin-top:20px;">
+      <div class="phase"><div class="ph-top"><span class="ph-n">PHASE 0</span><span class="badge done">Done</span></div>
+        <h3>Brand &amp; validation</h3><p>Identity, design tokens, logo, landing page + waitlist.</p></div>
+      <div class="phase"><div class="ph-top"><span class="ph-n">PHASE 1</span><span class="badge done">Done</span></div>
+        <h3>Prototype foundation</h3><p>App scaffold, mock data layer, auth, demo switcher.</p></div>
+      <div class="phase"><div class="ph-top"><span class="ph-n">PHASE 2</span><span class="badge done">Done</span></div>
+        <h3>Seeker flow</h3><p>Onboard → browse → request → track → rate.</p></div>
+      <div class="phase"><div class="ph-top"><span class="ph-n">PHASE 3</span><span class="badge done">Done</span></div>
+        <h3>Referrer &amp; admin</h3><p>Inbox, listings, dashboard, admin, messaging.</p></div>
+      <div class="phase"><div class="ph-top"><span class="ph-n">PHASE 4</span><span class="badge now">Now</span></div>
+        <h3>Pitch package</h3><p>Deploy, screenshots, investor deck, validation.</p></div>
+      <div class="phase"><div class="ph-top"><span class="ph-n">PHASE 5</span><span class="badge next">Next</span></div>
+        <h3>Real backend</h3><p>Supabase: auth, storage, email, persistence.</p></div>
+      <div class="phase"><div class="ph-top"><span class="ph-n">PHASE 6</span><span class="badge next">Next</span></div>
+        <h3>Harden &amp; beta</h3><p>Security, admin tools, closed beta, launch.</p></div>
+      <div class="phase"><div class="ph-top"><span class="ph-n">PHASE 7</span><span class="badge next">Later</span></div>
+        <h3>Monetization</h3><p>Tipping (post legal review), AI parsing, native app.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--bg-2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">What's built</p>
+      <h2>A working product for all three sides</h2>
+      <p>Every journey is clickable today, running on realistic sample data. A hidden demo switcher
+        flips between roles mid-pitch.</p>
+    </div>
+    <div class="roles">
+      <div class="role">
+        <div class="r-ico">🎯</div>
+        <h3>Job seeker</h3>
+        <ul>
+          <li>Profile + resume with simulated parsing</li>
+          <li>Browse jobs &amp; referrers, search + filters</li>
+          <li>Request referrals with a coached note</li>
+          <li>Track the pipeline with dated timelines</li>
+          <li>Rate referrers &amp; message them</li>
+        </ul>
+      </div>
+      <div class="role">
+        <div class="r-ico">🤝</div>
+        <h3>Referrer</h3>
+        <ul>
+          <li>Work-email verification (real domain match)</li>
+          <li>Manage company job listings</li>
+          <li>Inbox: accept / decline / advance requests</li>
+          <li>Public dashboard: rating &amp; success rate</li>
+          <li>Message candidates</li>
+        </ul>
+      </div>
+      <div class="role">
+        <div class="r-ico">🛡️</div>
+        <h3>Admin</h3>
+        <ul>
+          <li>Platform health &amp; pipeline overview</li>
+          <li>User moderation (suspend / restore)</li>
+          <li>Dispute queue with review actions</li>
+          <li>Company directory</li>
+          <li>Light / dark, fully responsive</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div>
+      <div class="sec-head">
+        <p class="eyebrow">Under the hood</p>
+        <h2>Built to become the real thing</h2>
+        <p>The UI talks only to a data-service interface. Today it's in-memory mock data; the
+          Supabase backend slots in behind the same interface with no UI rewrite — the prototype
+          is the real frontend, not a throwaway.</p>
+      </div>
+      <div class="kv">
+        <div class="kv-row"><span>Framework</span><span>Next.js 16 · TypeScript</span></div>
+        <div class="kv-row"><span>Styling</span><span>Tailwind 4 · design tokens</span></div>
+        <div class="kv-row"><span>Data now</span><span>Typed mock (swappable)</span></div>
+        <div class="kv-row"><span>Data next</span><span>Supabase (Postgres)</span></div>
+        <div class="kv-row"><span>Hosting</span><span>Vercel</span></div>
+        <div class="kv-row"><span>Source</span><span>Private GitHub repo</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-head">
+        <p class="eyebrow">What it costs</p>
+        <h2>Almost nothing until real users</h2>
+      </div>
+      <div class="kv">
+        <div class="kv-row"><span>Development &amp; early beta</span><span class="tnum">$0–25 / mo</span></div>
+        <div class="kv-row"><span>Live with real users</span><span class="tnum">$45–70 / mo</span></div>
+        <div class="kv-row"><span>Payments (Phase 7)</span><span>~2.9% + 30¢ / txn</span></div>
+        <div class="kv-row"><span>Legal review (before tips)</span><span>one-off</span></div>
+      </div>
+      <p class="cost-note">Meaningful spend only starts at real volume. The largest single item is
+        <b>legal review of paid referrals</b> — required before any monetization, which is exactly
+        why payments are deferred to Phase&nbsp;7.</p>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--bg-2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">The road ahead</p>
+      <h2>From prototype to beta</h2>
+      <p>Roughly six to eight weeks of part-time work to a public, no-payments beta.</p>
+    </div>
+    <div class="tl">
+      <div class="tl-item"><div class="tl-when done">Done</div>
+        <div class="tl-body"><h3>Phases 0–3 · Full clickable prototype</h3>
+          <p>Brand, foundation, and both sides of the marketplace plus admin — all working.</p></div></div>
+      <div class="tl-item"><div class="tl-when now">Now · ~1 wk</div>
+        <div class="tl-body"><h3>Phase 4 · Pitch package</h3>
+          <p>Live demo URL, screenshots, investor deck, one-pager, and a user-validation round —
+            testing the core question: will employees actually refer strangers?</p></div></div>
+      <div class="tl-item"><div class="tl-when">~3–4 wks</div>
+        <div class="tl-body"><h3>Phase 5 · Real backend</h3>
+          <p>Supabase auth, storage, email verification &amp; notifications, real-time messaging,
+            persistent data — swapped in behind the existing interface.</p></div></div>
+      <div class="tl-item"><div class="tl-when">~2 wks</div>
+        <div class="tl-body"><h3>Phase 6 · Harden &amp; beta</h3>
+          <p>Security review, real admin tools, custom domain, closed beta with the waitlist, launch checklist.</p></div></div>
+      <div class="tl-item"><div class="tl-when">After traction</div>
+        <div class="tl-body"><h3>Phase 7 · Monetization</h3>
+          <p>Tipping via Stripe — only after legal review — plus AI resume parsing and a native app if the PWA isn't enough.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="next">
+      <p class="eyebrow">Immediate next steps</p>
+      <ol>
+        <li><b>Demo is live. ✓</b>&nbsp;<span>Shareable link is up: subramaniansivaraj.github.io/rfr-demo</span></li>
+        <li><b>Build the pitch.</b>&nbsp;<span>Investor deck + one-pager referencing the live demo and screenshots.</span></li>
+        <li><b>Validate with real people.</b>&nbsp;<span>Show ~10 potential referrers and seekers; capture what they say before building the backend.</span></li>
+        <li><b>Green-light Phase 5.</b>&nbsp;<span>If validation is positive, start the Supabase backend. If not, iterate the prototype first — far cheaper.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;width:100%;">
+    <span><b class="grad-text" style="font-weight:800;">RFR</b> — Refer For Reward · Refer. Track. Get hired.</span>
+    <span>Complete clickable prototype · 4 of 8 phases · 22 Jul 2026</span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement, btn = document.getElementById('tg');
+    function apply(t) { root.setAttribute('data-theme', t); btn.textContent = t === 'dark' ? '☀️' : '🌙'; }
+    var saved = null;
+    try { saved = localStorage.getItem('rfr-doc-theme'); } catch (e) {}
+    apply(saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+    btn.addEventListener('click', function () {
+      var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      apply(t); try { localStorage.setItem('rfr-doc-theme', t); } catch (e) {}
+    });
+  })();
+</script>
+
+</html>

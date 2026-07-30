@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RFR — Tester Guide</title>
+<style>
+  :root {
+    --violet:#6C5CE7; --teal:#4ED9C6; --gold:#FFC24B;
+    --grad:linear-gradient(100deg,#6C5CE7,#4ED9C6);
+    --seeker:#6C5CE7; --referrer:#4ED9C6; --admin:#FFC24B;
+    --bg:#0D0F1A; --bg-2:rgba(255,255,255,.02); --surface:rgba(255,255,255,.045);
+    --surface-2:rgba(255,255,255,.08); --border:rgba(255,255,255,.09); --border-2:rgba(255,255,255,.16);
+    --text:#E8EAF6; --muted:#8B92B0; --accent-text:#4ED9C6; --shadow:0 8px 40px rgba(0,0,0,.45);
+  }
+  @media (prefers-color-scheme: light){ :root:not([data-theme]){
+    --bg:#F5F6FB; --bg-2:#fff; --surface:#fff; --surface-2:#EEF0F8; --border:#E4E7F2; --border-2:#CFD4E6;
+    --text:#171A2B; --muted:#5C6280; --accent-text:#0FA894; --shadow:0 8px 32px rgba(23,26,43,.08); }}
+  :root[data-theme="light"]{ --bg:#F5F6FB; --bg-2:#fff; --surface:#fff; --surface-2:#EEF0F8; --border:#E4E7F2;
+    --border-2:#CFD4E6; --text:#171A2B; --muted:#5C6280; --accent-text:#0FA894; --shadow:0 8px 32px rgba(23,26,43,.08); }
+  :root[data-theme="dark"]{ --bg:#0D0F1A; --bg-2:rgba(255,255,255,.02); --surface:rgba(255,255,255,.045);
+    --surface-2:rgba(255,255,255,.08); --border:rgba(255,255,255,.09); --border-2:rgba(255,255,255,.16);
+    --text:#E8EAF6; --muted:#8B92B0; --accent-text:#4ED9C6; --shadow:0 8px 40px rgba(0,0,0,.45); }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);line-height:1.62;
+    font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;transition:background .25s,color .25s;}
+  .wrap{max-width:760px;margin:0 auto;padding:0 22px;}
+  .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .eyebrow{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-text);}
+
+  .toggle{position:fixed;top:16px;right:16px;z-index:50;width:40px;height:40px;border-radius:999px;
+    border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:17px;cursor:pointer;backdrop-filter:blur(8px);}
+
+  header{border-bottom:1px solid var(--border);
+    background:radial-gradient(120% 100% at 85% -10%,rgba(108,92,231,.18),transparent 55%),
+               radial-gradient(90% 80% at 10% -20%,rgba(78,217,198,.12),transparent 50%);}
+  .hero{padding-top:52px;padding-bottom:40px;}
+  .brand{display:flex;align-items:center;gap:11px;margin-bottom:24px;}
+  .brand svg{width:30px;height:30px;} .brand .name{font-size:21px;font-weight:800;letter-spacing:-.5px;}
+  h1{font-size:clamp(28px,5vw,42px);font-weight:800;letter-spacing:-1.2px;line-height:1.1;text-wrap:balance;}
+  .lede{margin-top:14px;color:var(--muted);font-size:16px;max-width:58ch;}
+  .cta{display:inline-flex;align-items:center;gap:9px;margin-top:24px;padding:13px 22px;border-radius:12px;
+    background:var(--grad);color:#fff;font-weight:800;font-size:15px;text-decoration:none;}
+  .cta-note{margin-top:12px;font-size:13px;color:var(--muted);}
+
+  section{padding:16px 0;}
+  .callout{border:1px solid var(--border-2);background:var(--surface);border-radius:14px;padding:18px 20px;margin:28px 0;}
+  .callout .eyebrow{margin-bottom:6px;} .callout p{font-size:14px;color:var(--muted);}
+  .callout b{color:var(--text);}
+
+  h2{font-size:clamp(20px,3.2vw,25px);font-weight:800;letter-spacing:-.5px;margin:38px 0 4px;text-wrap:balance;}
+  .h2-sub{color:var(--muted);font-size:14px;margin-bottom:18px;}
+  .rolebar{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;
+    padding:5px 12px;border-radius:999px;margin-bottom:14px;}
+  .rolebar .rd{width:9px;height:9px;border-radius:999px;}
+  .role-seeker{background:color-mix(in srgb,var(--seeker) 15%,transparent);color:var(--violet);}
+  :root[data-theme="dark"] .role-seeker{color:#A99DFF;}
+  .role-referrer{background:color-mix(in srgb,var(--teal) 15%,transparent);color:var(--accent-text);}
+  .role-admin{background:color-mix(in srgb,var(--admin) 18%,transparent);color:#B8860B;}
+  :root[data-theme="dark"] .role-admin{color:var(--gold);}
+
+  ol.steps{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:14px;margin-top:6px;}
+  ol.steps>li{counter-increment:s;display:flex;gap:14px;}
+  ol.steps>li::before{content:counter(s);flex-shrink:0;width:27px;height:27px;border-radius:8px;
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-weight:800;font-size:13px;
+    display:flex;align-items:center;justify-content:center;}
+  ol.steps>li .st{font-size:14.5px;}
+  ol.steps>li .st b{color:var(--text);}
+  ol.steps>li .st, ol.steps>li .st em{color:var(--muted);font-style:normal;}
+  ol.steps>li .st strong{color:var(--text);font-weight:700;}
+  .kbd{display:inline-block;padding:1px 7px;border-radius:6px;border:1px solid var(--border-2);
+    background:var(--surface);font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;}
+  .ask{margin-top:14px;padding:12px 16px;border-left:3px solid var(--teal);background:var(--bg-2);
+    border-radius:0 10px 10px 0;font-size:13.5px;color:var(--muted);}
+  .ask b{color:var(--text);}
+
+  .q-list{list-style:none;counter-reset:q;display:flex;flex-direction:column;gap:12px;margin-top:14px;}
+  .q-list li{counter-increment:q;display:flex;gap:13px;font-size:14.5px;}
+  .q-list li::before{content:"Q"counter(q);flex-shrink:0;font-weight:800;font-size:12px;color:var(--accent-text);
+    padding-top:3px;letter-spacing:.5px;}
+  .q-list b{color:var(--text);} .q-list span{color:var(--muted);}
+
+  table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13.5px;}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);}
+  th{color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px;}
+  td:first-child{color:var(--muted);} td:last-child{font-weight:600;}
+
+  footer{border-top:1px solid var(--border);margin-top:40px;padding:26px 0 46px;color:var(--muted);font-size:13px;text-align:center;}
+  footer .grad-text{font-weight:800;}
+  a.inline{color:var(--accent-text);text-decoration:none;font-weight:600;word-break:break-all;}
+</style>
+
+<button class="toggle" id="tg" aria-label="Toggle light or dark theme">🌙</button>
+
+<header><div class="wrap hero">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><linearGradient id="lm" x1="0" y1="32" x2="64" y2="32" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#6C5CE7"/><stop offset="1" stop-color="#4ED9C6"/></linearGradient></defs>
+      <path d="M12 14 L30 32 L12 50 M34 14 L52 32 L34 50" stroke="url(#lm)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="name grad-text">RFR</span>
+  </div>
+  <p class="eyebrow">Tester guide · ~10 minutes</p>
+  <h1>Try RFR &amp; tell us<br>what you think.</h1>
+  <p class="lede">A quick guided walkthrough. You'll play a job seeker, then an employee who
+    refers people, then the admin — and answer a few questions at the end. No account, nothing to install.</p>
+  <a class="cta" href="https://subramaniansivaraj.github.io/rfr-demo/" target="_blank" rel="noopener">Open the demo ⏩</a>
+  <p class="cta-note">subramaniansivaraj.github.io/rfr-demo · works on phone or laptop</p>
+</div></header>
+
+<div class="wrap">
+
+<section>
+  <h2>What RFR is</h2>
+  <p class="h2-sub">30 seconds of context before you dive in.</p>
+  <p style="color:var(--muted);font-size:15px;">Getting referred by someone inside a company hugely
+    improves your odds of landing an interview — but most people don't know anyone at the companies
+    they want. <b style="color:var(--text)">RFR connects job seekers with verified employees willing
+    to refer them</b> for real openings. Referrers build a public reputation for being helpful.
+    In one line: <span class="grad-text" style="font-weight:700;">Skip the pile. Get referred.</span></p>
+
+  <div class="callout">
+    <p class="eyebrow">How to switch roles</p>
+    <p>Everything below asks you to <b>be a different user</b>. To switch: scroll to the very bottom
+      of the demo and tap <span class="kbd">Prototype — mock data only</span> in the footer — a menu
+      pops up to become <b>Priya (seeker)</b>, <b>Arjun (referrer)</b>, <b>Admin</b>, or signed-out.</p>
+  </div>
+
+  <div class="callout" style="border-color:var(--border);">
+    <p class="eyebrow" style="color:var(--gold);">Good to know — it's a prototype</p>
+    <p>The data is realistic but <b>fake</b>, no real emails are sent, and <b>refreshing the page
+      resets everything</b>. That's expected. Explore freely — you can't break anything. The
+      <span class="kbd">☀️ / 🌙</span> button (top right) switches light/dark; try both.</p>
+  </div>
+</section>
+
+<section>
+  <span class="rolebar role-seeker"><span class="rd" style="background:var(--seeker)"></span>PART 1 · JOB SEEKER</span>
+  <h2>You're looking for a job</h2>
+  <p class="h2-sub">Switch to <b>Priya (seeker)</b> · about 4 minutes</p>
+  <ol class="steps">
+    <li><span class="st"><b>Start on Home.</b> Read the headline — does it instantly tell you what this is and who it's for?</span></li>
+    <li><span class="st"><b>Open <strong>Browse</strong></b> (top menu). Toggle <strong>Jobs</strong> / <strong>Referrers</strong>, try the <strong>search</strong> (e.g. "product manager"), the <strong>company</strong> filter, and <strong>Remote only</strong>. Notice each referrer's rating, interview success rate, and reply time.</span></li>
+    <li><span class="st"><b>Request a referral.</b> Tap <strong>Request referral</strong> on any job or referrer → choose a referrer → write a short note on why you're a fit → <strong>Send request</strong>.</span></li>
+    <li><span class="st"><b>Open <strong>My referrals</strong></b> (top menu). See the stat tiles and the <strong>All / Active / Closed</strong> filter. Each request has a colored pipeline (requested → accepted → submitted → interview → outcome). <strong>Tap one to expand</strong> its dated timeline.</span></li>
+    <li><span class="st"><b>Message &amp; rate.</b> On the "Billing" request, tap <strong>💬 Message</strong> and send a note. Then filter to <strong>Closed</strong>, open the "Engineering Manager" one, and tap <strong>★ Rate</strong> to leave a review.</span></li>
+  </ol>
+  <p class="ask"><b>While you do this:</b> Would this genuinely make your job search easier? Did anything confuse you?</p>
+</section>
+
+<section>
+  <span class="rolebar role-referrer"><span class="rd" style="background:var(--referrer)"></span>PART 2 · REFERRER</span>
+  <h2>You're an employee who refers people</h2>
+  <p class="h2-sub">Switch to <b>Arjun (referrer)</b> · about 3 minutes</p>
+  <ol class="steps">
+    <li><span class="st"><b>Open <strong>Inbox</strong></b> (top menu). The <strong>New</strong> tab has an incoming request — you see the seeker's profile, note, and resume. Tap <strong>Accept</strong> (or <strong>Decline</strong> with a reason).</span></li>
+    <li><span class="st"><b>Advance it.</b> Once accepted, <strong>mark it submitted</strong>, then move it to <strong>interview</strong> or <strong>hired</strong> — these updates flow straight to the seeker's tracker. Try <strong>💬 Message</strong> too.</span></li>
+    <li><span class="st"><b>Open <strong>My listings</strong></b> and try <strong>+ Add opening</strong>. Then open <strong>Dashboard</strong> to see your public reputation: rating, accept rate, reviews, history.</span></li>
+    <li><span class="st"><b>See how a referrer signs up.</b> Switch to <strong>signed-out</strong> → <strong>Sign up</strong> → "I want to refer people" → on the verify screen type a work email like <span class="kbd">alex@stripe.com</span>. It recognizes the company from the domain. (A gmail.com address is rejected — that's the trust check.)</span></li>
+  </ol>
+  <p class="ask"><b>The key question:</b> If you were the employee — would you actually refer a capable stranger this way? What would make you comfortable, or not?</p>
+</section>
+
+<section>
+  <span class="rolebar role-admin"><span class="rd" style="background:var(--admin)"></span>PART 3 · ADMIN</span>
+  <h2>You run the platform</h2>
+  <p class="h2-sub">Switch to <b>Admin</b>, open <b>Admin</b> (top menu) · about 1 minute</p>
+  <ol class="steps">
+    <li><span class="st"><b>Skim the four tabs:</b> <strong>Overview</strong> (platform stats + every referral by stage), <strong>Users</strong> (suspend / restore), <strong>Disputes</strong> (declined &amp; unsuccessful referrals to review), <strong>Companies</strong>. This is the operator's view — a quick look is enough.</span></li>
+  </ol>
+</section>
+
+<section>
+  <h2>What we most want to know</h2>
+  <p class="h2-sub">Honest reactions beat polite ones. Even one line per question helps enormously.</p>
+  <ol class="q-list">
+    <li><span><b>Clarity.</b> After the home page and one screen, was it clear what RFR does and who it's for?</span></li>
+    <li><span><b>Seeker value.</b> If you were job hunting, would you use this? Why or why not?</span></li>
+    <li><span><b>The big one — referrer willingness.</b> As an employee, would you refer a capable stranger through something like this? Would a small tip or public reputation change your answer?</span></li>
+    <li><span><b>Trust.</b> Does "verified by work email" feel like enough to trust a referrer? What else would you want?</span></li>
+    <li><span><b>Confusion.</b> Where did you get stuck, hesitate, or expect something that didn't happen?</span></li>
+    <li><span><b>Missing.</b> What's the one thing you'd need before you'd genuinely use this?</span></li>
+    <li><span><b>Overall.</b> 1–10, how promising is the idea? What would move it up a point?</span></li>
+  </ol>
+  <div class="callout" style="margin-top:22px;">
+    <p class="eyebrow">Sending feedback</p>
+    <p>Reply however's easiest — voice note, text, or scribbles. <b>Screenshots of anything
+      confusing are gold.</b> Thank you — this early input directly shapes what we build next. 🙏</p>
+  </div>
+</section>
+
+<section>
+  <h2>Quick reference</h2>
+  <table>
+    <thead><tr><th>I want to…</th><th>Do this</th></tr></thead>
+    <tbody>
+      <tr><td>Change who I am</td><td>Footer → "Prototype — mock data only"</td></tr>
+      <tr><td>See the seeker experience</td><td>Be Priya → Browse + My referrals</td></tr>
+      <tr><td>See the referrer experience</td><td>Be Arjun → Inbox + Dashboard</td></tr>
+      <tr><td>See the admin experience</td><td>Be Admin → Admin</td></tr>
+      <tr><td>Reset everything</td><td>Refresh the page</td></tr>
+      <tr><td>Switch light / dark</td><td>☀️/🌙 button, top right</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</div>
+
+<footer>
+  <p><span class="grad-text">RFR</span> — Refer For Reward · Tester guide</p>
+  <p style="margin-top:6px;"><a class="inline" href="https://subramaniansivaraj.github.io/rfr-demo/" target="_blank" rel="noopener">Open the demo →</a></p>
+</footer>
+
+<script>
+  (function(){
+    var root=document.documentElement, btn=document.getElementById('tg');
+    function apply(t){root.setAttribute('data-theme',t);btn.textContent=t==='dark'?'☀️':'🌙';}
+    var saved=null; try{saved=localStorage.getItem('rfr-guide-theme');}catch(e){}
+    apply(saved||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+    btn.addEventListener('click',function(){
+      var t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+      apply(t); try{localStorage.setItem('rfr-guide-theme',t);}catch(e){}
+    });
+  })();
+</script>
+
+</html>

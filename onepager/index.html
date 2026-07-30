@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RFR — one-pager</title>
+<style>
+  :root{
+    --violet:#6C5CE7; --teal:#4ED9C6; --gold:#FFC24B;
+    --grad:linear-gradient(100deg,#6C5CE7,#4ED9C6);
+    --bg:#0D0F1A; --surface:rgba(255,255,255,.045);
+    --border:rgba(255,255,255,.10); --border-2:rgba(255,255,255,.17);
+    --text:#E8EAF6; --muted:#8B92B0; --accent:#4ED9C6;
+    --good:#34C77B;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#07080F;
+    font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  b.hl{color:var(--text)}
+
+  /* The sheet is a real A4 page: 210 × 297 mm. Everything is sized in mm so
+     what you see on screen is exactly what prints — one page, no reflow. */
+  .sheet{
+    width:210mm; min-height:297mm; margin:8mm auto; padding:11mm 13mm 9mm;
+    background:var(--bg); color:var(--text); line-height:1.38;
+    display:flex; flex-direction:column;
+    border:1px solid var(--border); border-radius:3mm; overflow:hidden;
+  }
+
+  /* ── header ─────────────────────────────────────────────── */
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm}
+  .brand{display:flex;align-items:center;gap:3mm}
+  .brand svg{width:9mm;height:9mm}
+  .brand span{font-size:7.4mm;font-weight:800;letter-spacing:-.3mm;line-height:1}
+  h1{margin-top:4mm;font-size:8.2mm;font-weight:800;letter-spacing:-.45mm;line-height:1.04}
+  .lede{margin-top:2.4mm;font-size:3.5mm;color:var(--muted);max-width:150mm}
+  .stamp{text-align:right;flex-shrink:0;font-size:2.7mm;color:var(--muted);line-height:1.7}
+  .stamp b{color:var(--text)}
+  .pill{display:inline-flex;align-items:center;gap:1.4mm;border:1px solid var(--border-2);
+    border-radius:99mm;padding:1mm 2.6mm;font-size:2.6mm;font-weight:700;color:var(--text)}
+  .dot{width:1.7mm;height:1.7mm;border-radius:99mm;background:var(--good)}
+
+  /* ── section furniture ──────────────────────────────────── */
+  .rule{height:1px;background:var(--border);margin:4.5mm 0 0}
+  .eyebrow{font-size:2.6mm;font-weight:800;letter-spacing:.5mm;text-transform:uppercase;
+    color:var(--accent);margin:3.8mm 0 2.4mm}
+
+  .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+  .card{border:1px solid var(--border);background:var(--surface);border-radius:3mm;padding:3.4mm}
+  .card h3{font-size:3.4mm;font-weight:800}
+  .card p{margin-top:1.6mm;font-size:2.95mm;color:var(--muted)}
+
+  ol.steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:4mm}
+  ol.steps li{counter-increment:s}
+  ol.steps li::before{content:counter(s);display:flex;align-items:center;justify-content:center;
+    width:5.4mm;height:5.4mm;border-radius:1.6mm;background:var(--grad);color:#fff;
+    font-weight:800;font-size:2.9mm;margin-bottom:1.6mm}
+  ol.steps h3{font-size:3.1mm;font-weight:800}
+  ol.steps p{margin-top:1.2mm;font-size:2.8mm;color:var(--muted)}
+
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:4mm;width:95%;margin:0 auto}
+  .shots img{width:100%;display:block;border-radius:2mm;border:1px solid var(--border-2)}
+  .cap{margin-top:1.8mm;font-size:2.7mm;color:var(--muted)}
+  .cap b{color:var(--text)}
+
+  /* ── status + honesty strip ─────────────────────────────── */
+  .split{display:grid;grid-template-columns:1.25fr 1fr;gap:6mm;align-items:start}
+  ul.ticks{list-style:none;display:flex;flex-direction:column;gap:2mm}
+  ul.ticks li{position:relative;padding-left:5mm;font-size:2.95mm;color:var(--muted)}
+  ul.ticks li::before{content:"✓";position:absolute;left:0;top:0;
+    color:var(--accent);font-weight:800}
+  ul.ticks li b{color:var(--text)}
+  .note{border:1px solid var(--border);border-left:.9mm solid var(--gold);
+    background:var(--surface);border-radius:2.5mm;padding:3.4mm}
+  .note h3{font-size:3.2mm;font-weight:800}
+  .note p{margin-top:1.6mm;font-size:2.85mm;color:var(--muted)}
+
+  /* ── footer ─────────────────────────────────────────────── */
+  .foot{margin-top:auto;padding-top:5mm;display:flex;justify-content:space-between;
+    align-items:flex-end;gap:6mm}
+  .links{font-size:2.9mm;color:var(--muted)}
+  .links div{margin-top:1.4mm}
+  .links a{color:var(--accent);text-decoration:none;font-weight:600}
+  .links .lab{display:inline-block;min-width:36mm;color:var(--muted)}
+  .cta{flex-shrink:0;text-align:right}
+  .cta .big{font-size:3.6mm;font-weight:800;color:var(--text)}
+  .cta .url{margin-top:1.2mm;font-size:3mm;font-weight:700;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* ── print: exactly one A4 page, brand colours intact ───── */
+  @page{size:A4;margin:0}
+  @media print{
+    html,body{background:#fff}
+    .sheet{margin:0;border:0;border-radius:0;width:210mm;height:297mm;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="top">
+    <div>
+      <div class="brand">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><linearGradient id="lm" x1="0" y1="32" x2="64" y2="32" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#6C5CE7"/><stop offset="1" stop-color="#4ED9C6"/></linearGradient></defs>
+          <path d="M12 14 L30 32 L12 50 M34 14 L52 32 L34 50" stroke="url(#lm)" stroke-width="11"
+            stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="grad">RFR</span>
+      </div>
+      <h1>Skip the pile. <span class="grad">Get referred.</span></h1>
+      <p class="lede">A referral marketplace connecting job seekers with <b class="hl">verified employees</b>
+        at their target companies — people who will refer them for a real opening, and who build a public
+        reputation for doing it well.</p>
+    </div>
+    <div class="stamp">
+      <span class="pill"><span class="dot"></span>Working product, live</span>
+      <div style="margin-top:2.5mm"><b>Refer For Reward</b></div>
+      <div>July 2026</div>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <div class="eyebrow">The problem, and the shape of the fix</div>
+  <div class="cols3">
+    <div class="card">
+      <h3>Applications vanish</h3>
+      <p>A cold application lands in a stack of hundreds. A referred candidate gets read. Most seekers
+        simply don't know anyone inside the companies they want.</p>
+    </div>
+    <div class="card">
+      <h3>RFR is the bridge</h3>
+      <p>Find an employee at the target company, send a short pitch with your résumé, and track the
+        referral through every stage instead of guessing.</p>
+    </div>
+    <div class="card">
+      <h3>Reputation, not payments</h3>
+      <p>Referrers earn ratings and a visible interview-success rate. No money changes hands — which
+        keeps employees clear of their own company's referral policy.</p>
+    </div>
+  </div>
+
+  <div class="eyebrow">How it works</div>
+  <ol class="steps">
+    <li><h3>Verify the employee</h3><p>A code sent to their work email proves they really work there.</p></li>
+    <li><h3>Seeker requests</h3><p>Picks a referrer and a role, writes a short pitch, attaches a résumé.</p></li>
+    <li><h3>Referrer decides</h3><p>Accepts or declines. The résumé is only shared once they engage.</p></li>
+    <li><h3>Both track it</h3><p>Submitted → interviewing → offer, with a timeline and notes at each step.</p></li>
+  </ol>
+
+  <div class="eyebrow">The product today</div>
+  <div class="shots">
+    <div>
+      <img src="../deck-assets/07-tracker-dark.png" alt="RFR referral tracker showing four referrals across pipeline stages">
+      <p class="cap"><b>The referral stops being a black hole.</b> Every request, colour-coded by stage.</p>
+    </div>
+    <div>
+      <img src="../deck-assets/14-referrer-verify-dark.png" alt="RFR work-email verification recognising a company domain">
+      <p class="cap"><b>Trust comes from the work email.</b> The domain is recognised and a code sent.</p>
+    </div>
+  </div>
+
+  <div class="eyebrow">Where we are — and what's unproven</div>
+  <div class="split">
+    <ul class="ticks">
+      <li><b>All three sides built and usable</b> — seeker, referrer, admin — on web and mobile.</li>
+      <li><b>Real backend running:</b> Postgres, email + Google sign-in, résumé storage, row-level
+        security. Not a mockup.</li>
+      <li><b>Security-reviewed:</b> two privilege-escalation holes found by attacking our own live app,
+        both closed and re-tested.</li>
+      <li><b>First market: India tech hubs</b> — Bengaluru, Hyderabad, Pune. Dense candidate volume and
+        an existing referral-bonus culture.</li>
+    </ul>
+    <div class="note">
+      <h3>The open question we're testing</h3>
+      <p>Will an employee refer a capable stranger for reputation alone? That is the assumption the whole
+        marketplace rests on, and it is not yet proven. We are validating it with real referrers before
+        spending on growth.</p>
+      <p>No users yet. No revenue. The demo below is the honest state of things.</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="links">
+      <div><span class="lab">Guided 10-minute tour</span><a href="https://subramaniansivaraj.github.io/rfr-demo/guide/">…/rfr-demo/guide</a></div>
+      <div><span class="lab">Build status &amp; roadmap</span><a href="https://subramaniansivaraj.github.io/rfr-demo/status/">…/rfr-demo/status</a></div>
+      <div><span class="lab">Full deck</span><a href="https://subramaniansivaraj.github.io/rfr-demo/deck/">…/rfr-demo/deck</a></div>
+    </div>
+    <div class="cta">
+      <div class="big">Try it yourself ⏩</div>
+      <div class="url">subramaniansivaraj.github.io/rfr-demo</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
